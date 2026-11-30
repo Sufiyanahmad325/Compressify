@@ -1,24 +1,34 @@
-import cookieParser from 'cookie-parser'
-import express from 'express'
-import cors from 'cors'
+import cookieParser from "cookie-parser";
+import express from "express";
+import cors from "cors";
+import compressRoutes from "./src/routes/compress.Routes.js";
 
+const app = express();
 
-const app = express()
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+app.use(express.static("public"));
+app.use(cookieParser());
+app.use(
+    cors({
+        origin: ["http://localhost:5173"],
+        credentials: true
+    })
+);
 
+app.get("/", (req, res) => {
+    res.send("Hello sir");
+});
 
-app.use(express.json())
-app.use(express.urlencoded({extended:true}))
-app.use(express.static('public'))
-app.use(cookieParser())
-app.use(cors({origin:['http://localhost:5173'] , credentials:true}))
+app.use("/api", compressRoutes);
 
+// Global error handler
+app.use((err, req, res, next) => {
+    const statusCode = err.statusCode || 500;
+    res.status(statusCode).json({
+        success: false,
+        message: err.message || "Internal Server Error"
+    });
+});
 
-
-
-app.get('/', (req, res) => {
-    console.log('<h1>Home route called</h1>')
-    res.send('Hello sir')
-})
-
-
-export default app ; 
+export default app;
