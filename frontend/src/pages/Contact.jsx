@@ -8,6 +8,11 @@ function Contact() {
     subject: "",
     message: ""
   });
+
+  const handleSubmit = (e) => {
+    
+  };
+
   return (
     <>
       <Navbar />
@@ -26,13 +31,14 @@ function Contact() {
 
           <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 sm:p-8">
 
-            <form className="space-y-5">
+            <form className="space-y-5"  onSubmit={handleSubmit} >
               <div>
                 <label className="block text-gray-700 font-medium mb-2">
                   Your Name
                 </label>
                 <input
                   type="text"
+                  required={true}
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}  
                   placeholder="Enter your name"
@@ -46,6 +52,7 @@ function Contact() {
                 </label>
                 <input
                   type="email"
+                  required={true}
                   value={formData.email}
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}       
                   placeholder="Enter your email"
@@ -59,6 +66,7 @@ function Contact() {
                 </label>
                 <input
                   type="text"
+                  required={true}
                   value={formData.subject}
                   onChange={(e) => setFormData({ ...formData, subject: e.target.value })}       
                   placeholder="Enter subject"
@@ -73,6 +81,7 @@ function Contact() {
                 <textarea
                   value={formData.message}
                   onChange={(e) => setFormData({ ...formData, message: e.target.value })}
+                  required={true}
                   rows="5"
                   placeholder="Write your message..."
                   className="w-full border border-gray-300 rounded-lg px-4 py-3 outline-none focus:border-purple-500 resize-none"
