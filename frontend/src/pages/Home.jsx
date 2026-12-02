@@ -1,15 +1,18 @@
-
 import { useState } from "react";
 import Navbar from "../components/Navbar";
 import ImageUploader from "../components/ImageUploader";
 import CompressionOptions from "../components/CompressionOptions";
+import axios from "axios";
 
 function Home() {
   const [targetSize, setTargetSize] = useState(100);
   const [customSize, setCustomSize] = useState("");
   const [selectedImage, setSelectedImage] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [compressedUrl, setCompressedUrl] = useState(null);
+  const [downloadName, setDownloadName] = useState("");
 
-  const handleCompress = () => {
+  const handleCompress = async () => {
     if (!selectedImage) {
       alert("Please select an image first.");
       return;
@@ -23,12 +26,60 @@ function Home() {
       return;
     }
 
-    console.log("Selected Image:", selectedImage);
-    console.log("Target Size:", finalSize, "KB");
+    const formData = new FormData();
+    formData.append("image", selectedImage);
+    formData.append("targetSize", finalSize);
+
+    try {
+      setLoading(true);
+
+      const response = await axios.post(
+        "http://localhost:8001/api/compress",
+        formData,
+        {
+          responseType: "blob",
+        }
+      );
+
+      const baseName = selectedImage.name.split(".")[0];
+
+      const url = URL.createObjectURL(response.data);
+      const fileName = `compressed_${baseName}.webp`;
+
+      setCompressedUrl(url);
+      setDownloadName(fileName);
+
+      // Automatic download
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = fileName;
+
+      document.body.appendChild(link);
+      link.click();
+      link.remove();;
+
+
+      setTimeout(() => {
+        URL.revokeObjectURL(url)
+        setSelectedImage(null);
+
+      }, 1000);
+
+    } catch (error) {
+      console.error("Compression failed:", error);
+      alert("Image compression failed. Please try again.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
-    <>
+    <div className='relative'>
+      {loading && (
+        <div className="fixed inset-0 flex items-center justify-center z-50 bg-white/40">
+          <div className="w-10 h-10 border-4 border-purple-200 border-t-purple-600 rounded-full animate-spin"></div>
+        </div>
+      )}
       <Navbar />
 
       <section className="text-center py-10 px-4">
@@ -43,7 +94,11 @@ function Home() {
 
       <ImageUploader
         image={selectedImage}
-        setImage={setSelectedImage}
+        setImage={(file) => {
+          setSelectedImage(file);
+          setCompressedUrl(null);
+          setDownloadName("");
+        }}
       />
 
       <CompressionOptions
@@ -56,12 +111,28 @@ function Home() {
       <div className="text-center mt-8 mb-10 px-4">
         <button
           onClick={handleCompress}
-          className="bg-purple-600 hover:bg-purple-700 text-white font-semibold px-8 py-3 rounded-lg transition"
+          disabled={loading}
+          className="bg-purple-600 hover:bg-purple-700 disabled:opacity-60 text-white font-semibold px-8 py-3 rounded-lg transition"
         >
-          Compress Image
+          {loading ? "Compressing..." : "Compress Image"}
         </button>
+        {compressedUrl && (
+          <div className="text-center mt-6">
+            <h2 className="text-xl font-bold text-green-600">
+              Your IMAGES have been compressed!
+            </h2>
+
+            <a
+              href={compressedUrl}
+              download={downloadName}
+              className="inline-block mt-4 bg-purple-600 hover:bg-purple-700 text-white font-semibold px-6 py-3 rounded-lg"
+            >
+              Download Image
+            </a>
+          </div>
+        )}
       </div>
-    </>
+    </div>
   );
 }
 
