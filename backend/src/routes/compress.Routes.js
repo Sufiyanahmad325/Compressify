@@ -1,6 +1,6 @@
 import express from "express";
 import { upload } from "../middleware/multer.js";
-import { compressImage } from "../controllers/image.controller.js";
+import { compressImage } from "../controllers/compress.controller.js";
 
 const router = express.Router();
 
