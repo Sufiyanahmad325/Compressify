@@ -2,6 +2,7 @@ import cookieParser from "cookie-parser";
 import express from "express";
 import cors from "cors";
 import compressRoutes from "./src/routes/compress.Routes.js";
+import contactRoutes from "./src/routes/contact.routes..js";
 
 const app = express();
 
@@ -21,6 +22,7 @@ app.get("/", (req, res) => {
 });
 
 app.use("/api", compressRoutes);
+app.use("/api", contactRoutes);
 
 // Global error handler
 app.use((err, req, res, next) => {
