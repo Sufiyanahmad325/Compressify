@@ -88,7 +88,7 @@ function Home() {
         </h1>
 
         <p className="mt-3 text-gray-600">
-          Reduce image size without losing quality.
+          Reduce Image Size. Preserve Quality.
         </p>
       </section>
 
