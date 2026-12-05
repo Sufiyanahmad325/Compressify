@@ -22,7 +22,7 @@ function Contact() {
       return;
     }
 
-    const response = await axios.post("http://localhost:8001/api/contact", formData, {
+    const response = await axios.post(" https://compressor-7ltk.onrender.com/api/contact", formData, {
       headers: {
         "Content-Type": "application/json"
       }
