@@ -11,7 +11,7 @@ function Navbar() {
 
         {/* Logo */}
         <h1 className="text-2xl font-bold text-purple-600">
-          Compressify
+          Vilopixel
         </h1>
 
         {/* Desktop Menu */}
