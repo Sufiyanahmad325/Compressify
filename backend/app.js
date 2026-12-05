@@ -8,10 +8,9 @@ const app = express();
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
-app.use(express.static("public"));
 app.use(cookieParser());
 app.use(cors({
-    origin: "https://compressify-psi.vercel.app",
+    origin: "https://vilopixel-psi.vercel.app",
     methods: ["GET", "POST", "PUT", "DELETE", "PATCH"],
     credentials: true
 }));
