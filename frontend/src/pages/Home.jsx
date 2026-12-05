@@ -34,7 +34,7 @@ function Home() {
       setLoading(true);
 
       const response = await axios.post(
-        "http://localhost:8001/api/compress",
+        " https://compressor-7ltk.onrender.com/api/compress",
         formData,
         {
           responseType: "blob",
