@@ -1,8 +1,9 @@
-
 import sharp from "sharp";
 import fs from "fs/promises";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import Compression from "../models/compression.model.js";
+
+
 
 const ALLOWED_FORMATS = ["jpeg", "png", "webp"];
 
@@ -65,7 +66,7 @@ export const compressImage = asyncHandler(async (req, res) => {
         }
 
         // 5. If still larger than target size, reduce dimensions
-        while (buffer.length > targetBytes && width > 150 && height > 150 ) {
+        while (buffer.length > targetBytes && width > 150 && height > 150) {
             width = Math.max(150, Math.round(width * 0.85));
             height = Math.max(150, Math.round(height * 0.85));
 
@@ -110,7 +111,7 @@ export const compressImage = asyncHandler(async (req, res) => {
     } finally {
         // 8. Always delete temporary uploaded file
         if (image?.path) {
-            await fs.unlink(image.path).catch(() => {});
+            await fs.unlink(image.path).catch(() => { });
         }
     }
 });
