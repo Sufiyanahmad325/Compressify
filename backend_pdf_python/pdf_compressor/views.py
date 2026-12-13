@@ -1,8 +1,10 @@
+
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 import os
 from django.conf import settings
 import pymupdf
+
 
 @csrf_exempt
 def compress_pdf(request):
@@ -64,13 +66,46 @@ def compress_pdf(request):
         for chunk in pdf_file.chunks():
             file.write(chunk)
 
-    # PDF ko PyMuPDF se open karo
+    # # PDF ko PyMuPDF se open karo
+    # with pymupdf.open(file_path) as doc:
+    #     page_count = doc.page_count
+
+    # Compressed PDF ka path
+    compressed_path = os.path.join(
+        temp_folder,
+        "compressed_" + pdf_file.name
+    )
+
+    # PDF ko open karo
     with pymupdf.open(file_path) as doc:
+
+        # PDF ke total pages
         page_count = doc.page_count
+
+        # PDF ke andar images compress karo
+        doc.rewrite_images(
+            dpi_threshold=150,
+            dpi_target=120,
+            quality=75,
+            lossy=True,
+            lossless=True,
+            color=True,
+            gray=True
+        )
+
+        # Document closed hai ya nahi check karo
+        print("Document closed:", doc.is_closed)
+
+        # Compressed PDF save karo
+        doc.save(
+            compressed_path,
+            garbage=4,
+            deflate=True
+        )
 
     return JsonResponse({
         "success": True,
-        "message": "PDF uploaded successfully",
+        "message": "PDF compressed successfully",
         "filename": pdf_file.name,
         "size": pdf_file.size,
         "total_pages": page_count
