@@ -1,5 +1,5 @@
 
-from django.http import JsonResponse
+from django.http import JsonResponse, FileResponse
 from django.views.decorators.csrf import csrf_exempt
 import os
 from django.conf import settings
@@ -103,10 +103,18 @@ def compress_pdf(request):
             deflate=True
         )
 
-    return JsonResponse({
-        "success": True,
-        "message": "PDF compressed successfully",
-        "filename": pdf_file.name,
-        "size": pdf_file.size,
-        "total_pages": page_count
-    })
+    # return JsonResponse({
+    #     "success": True,
+    #     "message": "PDF compressed successfully",
+    #     "filename": pdf_file.name,
+    #     "size": pdf_file.size,
+    #     "total_pages": page_count
+    # })
+
+
+    # Compressed PDF ko frontend par bhejo
+    return FileResponse(
+        open(compressed_path, "rb"),  # rb means read binary mode
+        as_attachment=True,   # as_attachment=True means file download hoga
+        filename="compressed_" + pdf_file.name  # filename parameter sets the name of the downloaded file
+    )
