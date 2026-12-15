@@ -1,20 +1,19 @@
 
 import { useState, useEffect } from "react";
-import { NavLink } from "react-router-dom";
-import { useSelector, useDispatch } from "react-redux";
-import axios from "axios";
+import { useDispatch, useSelector } from "react-redux";
 
 import Navbar from "../components/Navbar";
 import ImageUploader from "../components/ImageUploader";
 import CompressionOptions from "../components/CompressionOptions";
 
+
 import {
+  compressImage,
   setTargetSize,
   setCustomSize,
-  setLoading,
-  setCompressedUrl,
-  setDownloadName,
+  clearCompression,
 } from "../redux/slices/imageSlice";
+import PDFCompressor from "../components/PDFCompressionButton";
 
 function Home() {
   const dispatch = useDispatch();
@@ -25,11 +24,12 @@ function Home() {
     loading,
     compressedUrl,
     downloadName,
+    error,
   } = useSelector((state) => state.image);
 
   const [selectedImage, setSelectedImage] = useState(null);
+  const [activeCompressor, setActiveCompressor] = useState("image");
 
-  // Previous compressed URL cleanup
   useEffect(() => {
     return () => {
       if (compressedUrl) {
@@ -38,256 +38,223 @@ function Home() {
     };
   }, [compressedUrl]);
 
-  // Image compression function
+  const handleImageChange = (image) => {
+    setSelectedImage(image);
+    dispatch(clearCompression());
+  };
+
   const handleCompress = async () => {
     if (!selectedImage) {
       alert("Please select an image first.");
       return;
     }
 
-    const finalSize =
-      targetSize === "custom" ? customSize : targetSize;
+    const finalTargetSize =
+      customSize.trim() !== ""
+        ? Number(customSize)
+        : Number(targetSize);
 
-    if (!finalSize || Number(finalSize) <= 0) {
+    if (!finalTargetSize || finalTargetSize <= 0) {
       alert("Please enter a valid target size.");
       return;
     }
 
-    const formData = new FormData();
-
-    formData.append("image", selectedImage);
-    formData.append("targetSize", finalSize);
-
     try {
-      dispatch(setLoading(true));
+      const result = await dispatch(
+        compressImage({
+          image: selectedImage,
+          targetSize: finalTargetSize,
+        })
+      ).unwrap();
 
-      const response = await axios.post(
-        "https://compressor-7ltk.onrender.com/api/compress",
-        formData,
-        {
-          responseType: "blob",
-        }
-      );
-
-      const baseName = selectedImage.name.split(".")[0];
-
-      const url = URL.createObjectURL(response.data);
-      const fileName = `compressed_${baseName}.webp`;
-
-      dispatch(setCompressedUrl(url));
-      dispatch(setDownloadName(fileName));
-
-      // Automatic download
       const link = document.createElement("a");
-
-      link.href = url;
-      link.download = fileName;
+      link.href = result.compressedUrl;
+      link.download = result.downloadName;
 
       document.body.appendChild(link);
       link.click();
-      link.remove();
+      document.body.removeChild(link);
 
-      setSelectedImage(null);
-
-    } catch (error) {
-      console.error("Compression failed:", error);
-      alert("Image compression failed. Please try again.");
-    } finally {
-      dispatch(setLoading(false));
+    } catch (err) {
+      console.error(err);
+      alert(
+        typeof err === "string"
+          ? err
+          : "Image compression failed. Please try again."
+      );
     }
-  };
-
-  // Reset previous compression result
-  const handleImageChange = (file) => {
-    setSelectedImage(file);
-
-    if (compressedUrl) {
-      URL.revokeObjectURL(compressedUrl);
-    }
-
-    dispatch(setCompressedUrl(null));
-    dispatch(setDownloadName(""));
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-50 via-white to-indigo-50">
-
-      {/* Navbar */}
+    <div className="min-h-screen bg-purple-50">
       <Navbar />
 
       {/* Hero Section */}
-      <section className="text-center px-4 pt-10 pb-9">
+      <section className="px-4 pt-12 pb-8">
+        <div className="max-w-7xl mx-auto text-center">
 
-        <h1 className="text-5xl sm:text-6xl font-extrabold text-gray-900">
-          Vilo<span className="text-purple-600">Pixel</span>
-        </h1>
+          <h1 className="text-4xl sm:text-5xl font-bold text-purple-950">
+            ViloPixel
+          </h1>
 
-        <p className="max-w-2xl mx-auto mt-4 text-gray-600 text-base sm:text-xl leading-relaxed">
-          Quickly compress your images and PDFs online.
-          Reduce file size, keep good quality, and share easily.
-        </p>
+          <p className="mt-4 text-gray-600 max-w-2xl mx-auto leading-7">
+            Compress your images and PDF files easily.
+            Reduce file size with just a few clicks.
+          </p>
 
-        {/* Compressor Buttons */}
-        <div className="max-w-3xl mx-auto grid grid-cols-1 sm:grid-cols-2 gap-4 mt-12">
+          {/* Compressor Buttons */}
+          <div className="flex flex-wrap justify-center gap-4 mt-8">
 
-          <NavLink
-            to="/"
-            className="flex items-center justify-center gap-4 rounded-3xl bg-gradient-to-r from-purple-500 to-purple-700 text-white px-5 py-5 text-lg sm:text-xl font-semibold shadow-lg shadow-purple-200"
-          >
-            <span className="text-3xl">▧</span>
-            Image Compressor
-          </NavLink>
+            <button
+              type="button"
+              onClick={() => setActiveCompressor("image")}
+              className={`px-7 py-3 rounded-full font-semibold transition ${
+                activeCompressor === "image"
+                  ? "bg-purple-600 text-white shadow-md"
+                  : "bg-white text-purple-700 border border-purple-200 hover:bg-purple-100"
+              }`}
+            >
+              Image Compressor
+            </button>
 
-          <NavLink
-            to="/pdf-compressor"
-            className="flex items-center justify-center gap-4 rounded-3xl border border-purple-200 bg-white/70 text-gray-900 px-5 py-5 text-lg sm:text-xl font-semibold hover:border-purple-500 transition"
-          >
-            <span className="text-3xl">📄</span>
-            PDF Compressor
-          </NavLink>
+            <button
+              type="button"
+              onClick={() => setActiveCompressor("pdf")}
+              className={`px-7 py-3 rounded-full font-semibold transition ${
+                activeCompressor === "pdf"
+                  ? "bg-purple-600 text-white shadow-md"
+                  : "bg-white text-purple-700 border border-purple-200 hover:bg-purple-100"
+              }`}
+            >
+              PDF Compressor
+            </button>
 
+          </div>
         </div>
       </section>
 
-      {/* Main Compressor Card */}
-      <section className="max-w-7xl mx-auto px-4 pb-16">
+      {/* Compressor Components */}
+      <section className="px-4 pb-16">
+        <div className="max-w-5xl mx-auto">
 
-        <div className="bg-white/80 border border-purple-200 rounded-3xl shadow-lg shadow-purple-100 p-5 sm:p-8 lg:p-12">
+          {activeCompressor === "image" ? (
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            /* Image Compressor */
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
 
-            {/* Left Illustration */}
-            <div className="lg:col-span-4 flex items-center justify-center lg:border-r border-purple-200 lg:min-h-[340px]">
+              <div className="text-center md:text-left">
+                <div className="text-8xl mb-6">🖼️</div>
 
-              <div className="text-center">
-                <div className="text-8xl sm:text-9xl text-purple-500">
-                  🖼️
-                </div>
+                <h2 className="text-3xl font-bold text-purple-950">
+                  Compress Images Easily
+                </h2>
 
-                <p className="text-gray-500 mt-5 text-sm">
-                  Compress your images easily
+                <p className="text-gray-600 mt-4 leading-7">
+                  Upload your image, select your desired target size
+                  and compress it in just a few clicks.
                 </p>
               </div>
 
-            </div>
+              <div className="bg-white rounded-3xl shadow-lg shadow-purple-100 border border-purple-100 p-6 sm:p-8">
 
-            {/* Right Upload Section */}
-            <div className="lg:col-span-8">
+                <h2 className="text-2xl font-bold text-gray-800 mb-6">
+                  Image Compressor
+                </h2>
 
-              <h2 className="text-3xl sm:text-4xl font-bold text-gray-900">
-                Image Compressor
-              </h2>
+                <ImageUploader
+                  image={selectedImage}
+                  setImage={handleImageChange}
+                />
 
-              <p className="text-gray-600 text-base sm:text-xl mt-3">
-                Upload your image and compress it easily.
-              </p>
-
-              <ImageUploader
-                image={selectedImage}
-                setImage={handleImageChange}
-              />
-
-              {/* Compression Options */}
-              <CompressionOptions
-                targetSize={targetSize}
-                setTargetSize={(value) =>
-                  dispatch(setTargetSize(value))
-                }
-                customSize={customSize}
-                setCustomSize={(value) =>
-                  dispatch(setCustomSize(value))
-                }
-              />
-
-              {/* Compress Button */}
-              <div className="text-center mt-8">
+                <div className="mt-6">
+                  <CompressionOptions
+                    targetSize={targetSize}
+                    setTargetSize={(value) =>
+                      dispatch(setTargetSize(value))
+                    }
+                    customSize={customSize}
+                    setCustomSize={(value) =>
+                      dispatch(setCustomSize(value))
+                    }
+                  />
+                </div>
 
                 <button
+                  type="button"
                   onClick={handleCompress}
                   disabled={loading || !selectedImage}
-                  className="bg-purple-600 hover:bg-purple-700 disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold px-10 py-4 rounded-xl shadow-md transition"
+                  className="w-full mt-6 bg-purple-600 hover:bg-purple-700 disabled:bg-purple-300 text-white font-semibold py-3 rounded-xl transition"
                 >
                   {loading ? "Compressing..." : "Compress Image"}
                 </button>
 
+                {error && (
+                  <p className="mt-4 text-center text-sm text-red-600">
+                    {error}
+                  </p>
+                )}
+
                 {compressedUrl && (
-                  <div className="mt-6">
-
-                    <h3 className="text-xl font-bold text-green-600">
-                      Your image has been compressed!
-                    </h3>
-
-                    <a
-                      href={compressedUrl}
-                      download={downloadName}
-                      className="inline-block mt-4 bg-purple-600 hover:bg-purple-700 text-white font-semibold px-7 py-3 rounded-xl transition"
-                    >
-                      Download Image
-                    </a>
-
-                  </div>
+                  <a
+                    href={compressedUrl}
+                    download={downloadName}
+                    className="block w-full mt-4 bg-green-600 hover:bg-green-700 text-white text-center font-semibold py-3 rounded-xl transition"
+                  >
+                    Download Compressed Image
+                  </a>
                 )}
 
               </div>
-
-            </div>
-          </div>
-
-          {/* Feature Section */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-8 mt-14">
-
-            <div className="flex items-center justify-center gap-4">
-              <div className="w-14 h-14 flex items-center justify-center rounded-full bg-purple-100 text-purple-600 text-3xl">
-                ⚡
-              </div>
-
-              <div>
-                <h3 className="font-bold text-xl text-gray-900">
-                  Fast Compression
-                </h3>
-
-                <p className="text-sm text-gray-600 mt-1">
-                  Get smaller files in seconds.
-                </p>
-              </div>
             </div>
 
-            <div className="flex items-center justify-center gap-4">
-              <div className="w-14 h-14 flex items-center justify-center rounded-full bg-purple-100 text-purple-600 text-3xl">
-                🛡️
-              </div>
+          ) : (
 
-              <div>
-                <h3 className="font-bold text-xl text-gray-900">
-                  Good Quality
-                </h3>
+            /* PDF Compressor */
+            <PDFCompressor />
 
-                <p className="text-sm text-gray-600 mt-1">
-                  Keep clear and sharp images.
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-center justify-center gap-4">
-              <div className="w-14 h-14 flex items-center justify-center rounded-full bg-purple-100 text-purple-600 text-3xl">
-                🔒
-              </div>
-
-              <div>
-                <h3 className="font-bold text-xl text-gray-900">
-                  100% Secure
-                </h3>
-
-                <p className="text-sm text-gray-600 mt-1">
-                  Your files are not stored.
-                </p>
-              </div>
-            </div>
-
-          </div>
+          )}
 
         </div>
       </section>
+
+      {/* Features - Image Compressor Only */}
+      {activeCompressor === "image" && (
+        <section className="px-4 pb-16">
+          <div className="max-w-5xl mx-auto grid grid-cols-1 sm:grid-cols-3 gap-6">
+
+            <div className="bg-white rounded-2xl p-6 text-center shadow-sm border border-purple-100">
+              <div className="text-3xl mb-3">⚡</div>
+              <h3 className="font-semibold text-gray-800">
+                Fast Compression
+              </h3>
+              <p className="text-sm text-gray-500 mt-2">
+                Compress images quickly and easily.
+              </p>
+            </div>
+
+            <div className="bg-white rounded-2xl p-6 text-center shadow-sm border border-purple-100">
+              <div className="text-3xl mb-3">✨</div>
+              <h3 className="font-semibold text-gray-800">
+                Good Quality
+              </h3>
+              <p className="text-sm text-gray-500 mt-2">
+                Reduce image size while maintaining quality.
+              </p>
+            </div>
+
+            <div className="bg-white rounded-2xl p-6 text-center shadow-sm border border-purple-100">
+              <div className="text-3xl mb-3">📁</div>
+              <h3 className="font-semibold text-gray-800">
+                Easy Download
+              </h3>
+              <p className="text-sm text-gray-500 mt-2">
+                Download your compressed image easily.
+              </p>
+            </div>
+
+          </div>
+        </section>
+      )}
 
     </div>
   );
