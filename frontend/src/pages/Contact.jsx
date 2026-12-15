@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import Navbar from "../components/Navbar";
 import axios from "axios";
@@ -7,145 +8,191 @@ function Contact() {
     name: "",
     email: "",
     subject: "",
-    message: ""
+    message: "",
   });
 
-  const [alert, setAlert] = useState(false);
+  const [success, setSuccess] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setLoading(true);
-    if (!formData.name || !formData.email || !formData.subject || !formData.message) {
-      alert("Please fill in all fields.");
-      setLoading(false);
+
+    setError("");
+    setSuccess(false);
+
+    if (
+      !formData.name.trim() ||
+      !formData.email.trim() ||
+      !formData.subject.trim() ||
+      !formData.message.trim()
+    ) {
+      setError("Please fill in all fields.");
       return;
     }
 
-    const response = await axios.post("https://compressor-7ltk.onrender.com/api/contact", formData, {
-      headers: {
-        "Content-Type": "application/json"
+    try {
+      setLoading(true);
+
+      const response = await axios.post(
+        "https://compressor-7ltk.onrender.com/api/contact",
+        formData,
+        {
+          headers: {
+            "Content-Type": "application/json",
+          },
+        }
+      );
+
+      if (response.data.success) {
+        setSuccess(true);
+
+        setFormData({
+          name: "",
+          email: "",
+          subject: "",
+          message: "",
+        });
+
+        setTimeout(() => {
+          setSuccess(false);
+        }, 3000);
+      } else {
+        setError("Failed to send message. Please try again.");
       }
-    });
-
-    console.log(response.data.success)
-
-    if (response.data.success) {
-      setAlert(true);
+    } catch (err) {
+      console.error("Contact form error:", err);
+      setError(
+        err.response?.data?.message ||
+          "Something went wrong. Please try again."
+      );
+    } finally {
       setLoading(false);
-      setFormData({
-        name: "",
-        email: "",
-        subject: "",
-        message: ""
-      });
-      setTimeout(() => {
-        setAlert(false);
-      }, 3000);
-    } else {
-      setLoading(false);
-      alert("Failed to send message. Please try again.");
     }
-
-
-
   };
 
   return (
-    <div className="relative">
+    <div className="min-h-screen bg-purple-50">
+      <Navbar />
+
+      {/* Loading */}
       {loading && (
-        <div className="fixed inset-0 flex items-center justify-center z-50 bg-white/40">
-          <div className="w-10 h-10 border-4 border-purple-200 border-t-purple-600 rounded-full animate-spin"></div>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-white/60 backdrop-blur-sm">
+          <div className="h-12 w-12 animate-spin rounded-full border-4 border-purple-200 border-t-purple-600"></div>
         </div>
       )}
-      <Navbar />
-      {
-        alert && (
-          <div className="w-full bg-green-500 text-white text-center py-2">
-            Your message has been sent successfully!
-          </div>
-        )
-      }
-      <section className="min-h-screen bg-gray-50 py-5 px-4">
-        <div className="max-w-3xl mx-auto">
 
-          <div className="text-center mb-10">
-            <h1 className="text-4xl font-bold text-gray-900">
+      <section className="px-4 py-16">
+        <div className="mx-auto max-w-3xl">
+
+          {/* Heading */}
+          <div className="mb-10 text-center">
+            <h1 className="text-4xl font-bold text-purple-950">
               Contact Us
             </h1>
 
-            <p className="text-gray-600 mt-4">
+            <p className="mx-auto mt-4 max-w-xl text-gray-600">
               Have a question or suggestion? We'd love to hear from you.
+              Feel free to send us a message.
             </p>
           </div>
 
-          <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 sm:p-8">
+          {/* Success Message */}
+          {success && (
+            <div className="mb-6 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-center text-green-700">
+              Your message has been sent successfully!
+            </div>
+          )}
 
-            <form className="space-y-5" onSubmit={handleSubmit} >
+          {/* Error Message */}
+          {error && (
+            <div className="mb-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-center text-red-600">
+              {error}
+            </div>
+          )}
+
+          {/* Contact Form */}
+          <div className="rounded-3xl border border-purple-100 bg-white p-6 shadow-lg shadow-purple-100/50 sm:p-10">
+
+            <form className="space-y-6" onSubmit={handleSubmit}>
+
               <div>
-                <label className="block text-gray-700 font-medium mb-2">
+                <label className="mb-2 block font-medium text-gray-700">
                   Your Name
                 </label>
+
                 <input
                   type="text"
-                  required={true}
+                  required
                   value={formData.name}
-                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                  onChange={(e) =>
+                    setFormData({ ...formData, name: e.target.value })
+                  }
                   placeholder="Enter your name"
-                  className="w-full border border-gray-300 rounded-lg px-4 py-3 outline-none focus:border-purple-500"
+                  className="w-full rounded-xl border border-gray-200 px-4 py-3 outline-none transition focus:border-purple-500 focus:ring-2 focus:ring-purple-100"
                 />
               </div>
 
               <div>
-                <label className="block text-gray-700 font-medium mb-2">
+                <label className="mb-2 block font-medium text-gray-700">
                   Email Address
                 </label>
+
                 <input
                   type="email"
-                  required={true}
+                  required
                   value={formData.email}
-                  onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                  onChange={(e) =>
+                    setFormData({ ...formData, email: e.target.value })
+                  }
                   placeholder="Enter your email"
-                  className="w-full border border-gray-300 rounded-lg px-4 py-3 outline-none focus:border-purple-500"
+                  className="w-full rounded-xl border border-gray-200 px-4 py-3 outline-none transition focus:border-purple-500 focus:ring-2 focus:ring-purple-100"
                 />
               </div>
 
               <div>
-                <label className="block text-gray-700 font-medium mb-2">
+                <label className="mb-2 block font-medium text-gray-700">
                   Subject
                 </label>
+
                 <input
                   type="text"
-                  required={true}
+                  required
                   value={formData.subject}
-                  onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
+                  onChange={(e) =>
+                    setFormData({ ...formData, subject: e.target.value })
+                  }
                   placeholder="Enter subject"
-                  className="w-full border border-gray-300 rounded-lg px-4 py-3 outline-none focus:border-purple-500"
+                  className="w-full rounded-xl border border-gray-200 px-4 py-3 outline-none transition focus:border-purple-500 focus:ring-2 focus:ring-purple-100"
                 />
               </div>
 
               <div>
-                <label className="block text-gray-700 font-medium mb-2">
+                <label className="mb-2 block font-medium text-gray-700">
                   Message
                 </label>
+
                 <textarea
-                  value={formData.message}
-                  onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                  required={true}
+                  required
                   rows="5"
+                  value={formData.message}
+                  onChange={(e) =>
+                    setFormData({ ...formData, message: e.target.value })
+                  }
                   placeholder="Write your message..."
-                  className="w-full border border-gray-300 rounded-lg px-4 py-3 outline-none focus:border-purple-500 resize-none"
-                ></textarea>
+                  className="w-full resize-none rounded-xl border border-gray-200 px-4 py-3 outline-none transition focus:border-purple-500 focus:ring-2 focus:ring-purple-100"
+                />
               </div>
 
               <button
                 type="submit"
-                className="w-full bg-purple-600 hover:bg-purple-700 text-white font-semibold py-3 rounded-lg transition"
+                disabled={loading}
+                className="w-full rounded-xl bg-purple-600 py-3 font-semibold text-white transition hover:bg-purple-700 disabled:cursor-not-allowed disabled:opacity-60"
               >
-                Send Message
+                {loading ? "Sending..." : "Send Message"}
               </button>
-            </form>
 
+            </form>
           </div>
         </div>
       </section>
