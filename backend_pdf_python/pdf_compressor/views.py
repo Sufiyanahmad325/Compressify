@@ -113,8 +113,30 @@ def compress_pdf(request):
 
 
     # Compressed PDF ko frontend par bhejo
-    return FileResponse(
-        open(compressed_path, "rb"),  # rb means read binary mode
-        as_attachment=True,   # as_attachment=True means file download hoga
-        filename="compressed_" + pdf_file.name  # filename parameter sets the name of the downloaded file
+    # return FileResponse(
+    #     open(compressed_path, "rb"),  # rb means read binary mode
+    #     as_attachment=True,   # as_attachment=True means file download hoga
+    #     filename="compressed_" + pdf_file.name  # filename parameter sets the name of the downloaded file
+    # )
+
+    response = FileResponse(
+        open(compressed_path, "rb"),
+        as_attachment=True,
+        filename="compressed_" + pdf_file.name
     )
+
+    # Download complete hone ke baad temporary files delete hongi
+    original_close = response.close
+
+    def cleanup():
+        original_close()
+
+        if os.path.exists(file_path):
+            os.remove(file_path)
+
+        if os.path.exists(compressed_path):
+            os.remove(compressed_path)
+
+    response.close = cleanup
+
+    return response
