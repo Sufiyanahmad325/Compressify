@@ -1,5 +1,6 @@
 
 function PDFUploader({ pdfFile, setPdfFile, setError }) {
+  
   const handleChange = (e) => {
     const file = e.target.files[0];
     setError("");
