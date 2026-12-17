@@ -12,6 +12,8 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 
 from pathlib import Path
 
+from decouple import config
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -20,15 +22,20 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-$f%c*v*yq_1$1w0_wrxri2#6x&qtc&f7eb=gq9nj8i2__*&i_='
+SECRET_KEY = config("SECRET_KEY")
+
 
 # SECURITY WARNING: don't run with debug turned on in production!
 # DEBUG = True
 
-# note why is it used => the DEBUG variable is used to control the debug mode of the Django application. When DEBUG is set to True, Django will display detailed error pages with stack traces and other debugging information when an error occurs. This is useful during development to help developers identify and fix issues in their code. 
-DEBUG = False
+# note why is it used => this is used to get the value of the DEBUG variable from the environment variables. If the DEBUG variable is not set in the environment, it will default to False. The cast=bool argument ensures that the value is converted to a boolean type. 
+DEBUG = config("DEBUG", default=False, cast=bool)
 
-ALLOWED_HOSTS = ["*"]
+ALLOWED_HOSTS = [
+    "localhost",
+    "127.0.0.1",
+    ".onrender.com",  # ya apna exact render domain: "your-backend.onrender.com"
+]
 
 
 # Application definition
@@ -136,5 +143,10 @@ MAILERS = {
 
 CORS_ALLOWED_ORIGINS = [
     "http://localhost:5173",
+    "https://vilopixel-psi.vercel.app",
+]
+
+
+CSRF_TRUSTED_ORIGINS = [
     "https://vilopixel-psi.vercel.app",
 ]
