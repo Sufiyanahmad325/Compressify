@@ -23,9 +23,12 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = 'django-insecure-$f%c*v*yq_1$1w0_wrxri2#6x&qtc&f7eb=gq9nj8i2__*&i_='
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+# DEBUG = True
 
-ALLOWED_HOSTS = []
+# note why is it used => the DEBUG variable is used to control the debug mode of the Django application. When DEBUG is set to True, Django will display detailed error pages with stack traces and other debugging information when an error occurs. This is useful during development to help developers identify and fix issues in their code. 
+DEBUG = False
+
+ALLOWED_HOSTS = ["*"]
 
 
 # Application definition
@@ -131,8 +134,7 @@ MAILERS = {
 }
 
 
-
-
 CORS_ALLOWED_ORIGINS = [
     "http://localhost:5173",
+    "https://vilopixel-psi.vercel.app",
 ]
