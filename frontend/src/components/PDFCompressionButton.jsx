@@ -1,17 +1,23 @@
-
-import { useState, useEffect } from "react";
-import axios from "axios";
+import { useEffect, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
 import { Link } from "react-router-dom";
-import Navbar from "../components/Navbar";
 import PDFUploader from "../components/PDFUploader";
+import {
+  compressPdf,
+  clearCompression,
+} from "../redux/slices/pdfSlice";
 
 function PDFCompressor() {
+  const dispatch = useDispatch();
   const [pdfFile, setPdfFile] = useState(null);
-  const [loading, setLoading] = useState(false);
-  const [compressedUrl, setCompressedUrl] = useState(null);
   const [error, setError] = useState("");
 
-  const API_URL = "http://127.0.0.1:8000/api/pdf/compress/";
+  const {
+    loading,
+    compressedUrl,
+    downloadName,
+    error: compressionError,
+  } = useSelector((state) => state.pdf);
 
   useEffect(() => {
     return () => {
@@ -19,35 +25,17 @@ function PDFCompressor() {
     };
   }, [compressedUrl]);
 
-  const handleCompress = async () => {
+  const handleCompress = () => {
     if (!pdfFile) {
       setError("Please select a PDF first.");
       return;
     }
 
-    try {
-      setLoading(true);
-      setError("");
-
-      const formData = new FormData();
-      formData.append("pdf", pdfFile);
-
-      const response = await axios.post(API_URL, formData, {
-        responseType: "blob",
-      });
-
-      const url = URL.createObjectURL(
-        new Blob([response.data], { type: "application/pdf" })
-      );
-
-      setCompressedUrl(url);
-    } catch (err) {
-      console.error(err);
-      setError("PDF compression failed. Please try again.");
-    } finally {
-      setLoading(false);
-    }
+    setError("");
+    dispatch(compressPdf(pdfFile));
   };
+
+  const displayError = error || compressionError;
 
   return (
     <div className="min-h-screen bg-purple-50">
@@ -75,14 +63,14 @@ function PDFCompressor() {
               pdfFile={pdfFile}
               setPdfFile={(file) => {
                 setPdfFile(file);
-                setCompressedUrl(null);
+                dispatch(clearCompression());
                 setError("");
               }}
               setError={setError}
             />
 
-            {error && (
-              <p className="mt-4 text-red-600 text-sm">{error}</p>
+            {displayError && (
+              <p className="mt-4 text-red-600 text-sm">{displayError}</p>
             )}
 
             <button
@@ -96,7 +84,7 @@ function PDFCompressor() {
             {compressedUrl && (
               <a
                 href={compressedUrl}
-                download={`compressed_${pdfFile.name}`}
+                download={downloadName}
                 className="block mt-4 bg-green-600 hover:bg-green-700 text-white py-3 rounded-xl font-semibold"
               >
                 Download Compressed PDF
