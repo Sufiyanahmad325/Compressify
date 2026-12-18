@@ -1,46 +1,83 @@
 # Compressify
 
-Compressify is a full-stack image compression web application. Users can upload JPG, PNG, or WebP images, select a target size, and download the optimized WebP result.
+Compressify is a full-stack web application for compressing images and PDF files.
+
+- The React frontend supports JPG, PNG, and WebP image uploads and PDF uploads.
+- The Node.js/Express backend compresses images with Sharp and stores image/compression and contact data in MongoDB.
+- The Django/Python backend compresses PDF embedded images with PyMuPDF and returns a downloadable PDF.
 
 ## Features
 
-- Upload JPG, PNG, and WebP images
-- Preview the selected image before compression
-- Choose preset target sizes: 20 KB, 50 KB, 100 KB, 200 KB, or 500 KB
-- Enter a custom target size in KB
-- Automatically reduce image quality and dimensions to reach the target size
-- Download compressed images as WebP files
-- Contact form with MongoDB storage
-- Responsive interface for desktop and mobile devices
-- Compression details stored in MongoDB
-- Automatic removal of temporary uploaded files
+### Image Compression
+
+- Upload JPG, PNG, or WebP images
+- Preview the selected image
+- Choose 20 KB, 50 KB, 100 KB, 200 KB, or 500 KB presets
+- Enter a custom target size
+- Automatically adjust WebP quality and dimensions
+- Download the compressed image
+- Store compression information in MongoDB
+- Automatically remove temporary uploads
+
+### PDF Compression
+
+- Upload PDF files from the React interface
+- Validate file type and the PDF signature
+- Limit uploads to 20 MB
+- Compress embedded PDF images using PyMuPDF
+- Download a file named `compressed_<original-name>.pdf`
+- Automatically remove temporary original and compressed files
+
+### Other Features
+
+- Dedicated image and PDF compressor pages
+- Contact form backed by MongoDB
+- Redux Toolkit state management
+- Responsive Tailwind CSS interface
+- CORS configuration for local and deployed frontends
 
 ## Tech Stack
 
 ### Frontend
 
 - React 19
-- Vite 8
-- React Router DOM 7
+- Vite
+- React Router DOM
+- Redux Toolkit
 - Axios
 - Tailwind CSS 4
 
-### Backend
+### Image Backend
 
 - Node.js
 - Express 5
-- MongoDB
-- Mongoose 9
-- Multer 2
-- Sharp 0.35
-- dotenv
-- CORS
-- cookie-parser
+- MongoDB and Mongoose
+- Multer
+- Sharp
+- dotenv and CORS
+
+### PDF Backend
+
+- Python
+- Django
+- Django REST-style file response endpoint
+- django-cors-headers
+- PyMuPDF
+- SQLite
 
 ## Project Structure
 
 ```text
 image-compressor/
+├── README.md
+├── frontend/
+│   ├── package.json
+│   ├── vite.config.js
+│   └── src/
+│       ├── App.jsx
+│       ├── components/
+│       ├── pages/
+│       └── redux/
 ├── backend/
 │   ├── app.js
 │   ├── index.js
@@ -51,77 +88,116 @@ image-compressor/
 │       ├── DB/
 │       ├── middleware/
 │       ├── models/
-│       ├── routes/
-│       └── utils/
-└── frontend/
-    ├── index.html
-    ├── package.json
-    ├── vite.config.js
-    └── src/
-        ├── App.jsx
-        ├── components/
-        └── pages/
+│       └── routes/
+└── backend_pdf_python/
+    ├── manage.py
+    ├── requirements.txt
+    ├── db.sqlite3
+    ├── config/
+    └── pdf_compressor/
 ```
 
 ## Requirements
 
-Make sure these tools are installed:
-
 - Node.js 18 or later
 - npm
 - MongoDB local instance or MongoDB Atlas
+- Python 3.11 or later
+- pip
 
 ## Environment Variables
 
-Create a `.env` file inside the `backend` folder:
+### Node.js Backend
+
+Create `backend/.env`:
 
 ```env
 PORT=8001
 MONGODB_URL=mongodb://127.0.0.1:27017/compressify
 ```
 
-For MongoDB Atlas, use an Atlas connection string instead:
+For MongoDB Atlas:
 
 ```env
+PORT=8001
 MONGODB_URL=your_mongodb_atlas_connection_string
+```
+
+### Django Backend
+
+Create `backend_pdf_python/.env`:
+
+```env
+SECRET_KEY=your_django_secret_key
+DEBUG=True
 ```
 
 ## Installation
 
-Open a terminal in the project root directory.
+Open three terminals for local development.
 
-### 1. Install backend dependencies
+### 1. Install frontend dependencies
+
+```bash
+cd frontend
+npm install
+```
+
+### 2. Install image backend dependencies
 
 ```bash
 cd backend
 npm install
 ```
 
-### 2. Install frontend dependencies
+### 3. Install PDF backend dependencies
 
 ```bash
-cd ../frontend
-npm install
+cd backend_pdf_python
+python -m venv .venv
 ```
 
-## Running the Project
+Activate the virtual environment:
 
-Run the backend and frontend in separate terminals.
+```powershell
+.venv\Scripts\Activate.ps1
+```
 
-### Start the backend
+Install dependencies:
+
+```bash
+pip install -r requirements.txt
+```
+
+## Running the Project Locally
+
+### Start the Node.js image backend
 
 ```bash
 cd backend
 npm run dev
 ```
 
-The backend runs on:
+Default URL:
 
 ```text
 http://localhost:8001
 ```
 
-### Start the frontend
+### Start the Django PDF backend
+
+```bash
+cd backend_pdf_python
+python manage.py runserver
+```
+
+Default URL:
+
+```text
+http://127.0.0.1:8000
+```
+
+### Start the React frontend
 
 ```bash
 cd frontend
@@ -136,18 +212,18 @@ http://localhost:5173
 
 ## API Endpoints
 
-### Compression
+### Image Compression
 
 ```http
 POST /api/compress
 ```
 
-Send a `multipart/form-data` request containing:
+Send `multipart/form-data` with:
 
 | Field | Type | Description |
 |---|---|---|
-| `image` | File | JPG, PNG, or WebP image; maximum size 10 MB |
-| `targetSize` | Number | Desired output size in KB |
+| `image` | File | JPG, PNG, or WebP image, maximum 10 MB |
+| `targetSize` | Number | Desired compressed size in KB |
 
 Example:
 
@@ -155,20 +231,40 @@ Example:
 POST http://localhost:8001/api/compress
 ```
 
-The API returns the compressed image as binary data with these response headers:
+The response is the compressed WebP image. It may include these headers:
 
 - `X-Original-Size`
 - `X-Compressed-Size`
 - `X-Target-Size`
 - `X-Target-Achieved`
 
-### Contact
+### PDF Compression
+
+```http
+POST /api/pdf/compress/
+```
+
+Send `multipart/form-data` with:
+
+| Field | Type | Description |
+|---|---|---|
+| `pdf` | File | PDF file, maximum 20 MB |
+
+Example:
+
+```text
+POST http://127.0.0.1:8000/api/pdf/compress/
+```
+
+The response is a downloadable compressed PDF file.
+
+### Contact Form
 
 ```http
 POST /api/contact
 ```
 
-Send a JSON request body:
+Example JSON body:
 
 ```json
 {
@@ -179,75 +275,76 @@ Send a JSON request body:
 }
 ```
 
-Success response:
+## How Image Compression Works
 
-```json
-{
-  "success": true,
-  "message": "Contact information saved successfully"
-}
-```
-
-## How Compression Works
-
-1. Multer receives the uploaded image and validates its format and size.
+1. Multer receives and validates the uploaded image.
 2. Sharp reads the image metadata.
-3. Sharp converts the image to WebP format.
-4. WebP quality is reduced from 80 to a minimum of 20.
-5. If the target size is still not reached, image dimensions are reduced.
+3. The image is converted to WebP format.
+4. Quality is reduced progressively to reach the target size.
+5. Dimensions are reduced if quality adjustment is insufficient.
 6. The compressed image is sent to the browser.
-7. The temporary uploaded file is deleted.
-8. Compression information is stored in MongoDB.
+7. The temporary upload is removed.
+8. Compression details are stored in MongoDB.
+
+## How PDF Compression Works
+
+1. Django validates the POST request and required `pdf` field.
+2. The extension, signature, and 20 MB size limit are checked.
+3. The PDF is saved temporarily.
+4. PyMuPDF opens the document and rewrites embedded images.
+5. Lossy/lossless, grayscale, and color image settings are applied.
+6. The compressed PDF is saved with garbage collection and deflate compression.
+7. Django returns the result as a file attachment.
+8. The temporary original and compressed files are removed after the response closes.
 
 ## Database Models
 
-### Compression
+### Image Compression
 
-Stores:
-
-- Original size
-- Compressed size
-- Original image format
-- Target size
-- Compression status
-- Creation and update timestamps
+Stores original size, compressed size, original format, target size, compression status, and timestamps.
 
 ### Contact
 
-Stores:
-
-- Name
-- Email
-- Subject
-- Message
-- Read status
-- Creation and update timestamps
+Stores name, email, subject, message, read status, and timestamps.
 
 ## Available Frontend Scripts
 
-Inside the `frontend` directory:
+Run these inside `frontend`:
 
 ```bash
 npm run dev       # Start development server
 npm run build     # Create production build
-npm run lint      # Run lint checks
+npm run lint      # Run Oxlint checks
 npm run preview   # Preview production build
 ```
 
-## Available Backend Script
+## Available Backend Scripts
 
-Inside the `backend` directory:
+### Node.js
 
 ```bash
-npm run dev       # Start server with Nodemon
+cd backend
+npm run dev       # Start with Nodemon
+npm start         # Start normally
+```
+
+### Django
+
+```bash
+cd backend_pdf_python
+python manage.py runserver
+python manage.py migrate
+python manage.py createsuperuser
 ```
 
 ## Limitations
 
-- Compression output is always returned as WebP.
-- The backend URL is currently configured for local development.
-- A minimum dimension limit may prevent very small target sizes from being reached exactly.
-- Maximum upload size is 10 MB.
+- Image compression output is always WebP.
+- Tiny target image sizes may not be reachable due to minimum dimensions or format constraints.
+- PDF compression may not significantly reduce PDFs that contain only text or already-optimized images.
+- Uploaded PDF size is limited to 20 MB.
+- Uploaded image size is limited to 10 MB.
+- Frontend and backend URLs must be updated consistently for non-local deployments.
 
 ## License
 
