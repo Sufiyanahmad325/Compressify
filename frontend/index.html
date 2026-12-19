@@ -3,7 +3,6 @@
 <!-- HTML5 document -->
 
 <html lang="en">
-  <!-- Website language -->
 
   <head>
     <!-- Character encoding -->
@@ -12,40 +11,56 @@
     <!-- Mobile responsive support -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-    <!-- Browser tab title -->
+    <!-- Website title -->
     <title>ViloPixel - Free Online Image & PDF Compressor</title>
 
-    <!-- SEO description -->
+    <!-- SEO Description -->
     <meta
       name="description"
       content="ViloPixel is a free online tool to compress images and PDF files. Reduce JPG, PNG and WebP image sizes and compress PDFs easily while maintaining quality."
     />
 
-    <!-- SEO keywords -->
+    <!-- SEO Keywords -->
     <meta
       name="keywords"
       content="ViloPixel, image compressor, PDF compressor, compress image online, compress PDF online, JPG compressor, PNG compressor, WebP compressor, free online image tools"
     />
 
-    <!-- Website author -->
+    <!-- Website Author -->
     <meta name="author" content="ViloPixel" />
 
-    <!-- Search engine indexing -->
+    <!-- Search Engine Indexing -->
     <meta name="robots" content="index, follow" />
     <meta name="googlebot" content="index, follow" />
 
-    <!-- Preferred website URL -->
+    <!-- Canonical URL -->
     <link
       rel="canonical"
       href="https://vilopixel-psi.vercel.app/"
     />
 
-    <!-- Browser theme -->
+    <!-- Browser Theme -->
     <meta name="theme-color" content="#ffffff" />
 
-    <!-- Open Graph social sharing -->
+    <!-- Favicon -->
+    <link
+      rel="icon"
+      type="image/png"
+      href="/favicon.png"
+    />
+
+    <link
+      rel="apple-touch-icon"
+      href="/favicon.png"
+    />
+
+    <!-- Open Graph: WhatsApp, Facebook Preview -->
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="ViloPixel" />
+
+    <meta
+      property="og:site_name"
+      content="ViloPixel"
+    />
 
     <meta
       property="og:title"
@@ -54,7 +69,7 @@
 
     <meta
       property="og:description"
-      content="Compress images and PDF files online for free with ViloPixel. Reduce file sizes quickly and easily."
+      content="Compress images and PDF files online for free with ViloPixel. Fast, simple and easy to use."
     />
 
     <meta
@@ -62,10 +77,32 @@
       content="https://vilopixel-psi.vercel.app/"
     />
 
-    <meta property="og:locale" content="en_US" />
+    <!-- WhatsApp Preview Image -->
+    <meta
+      property="og:image"
+      content="https://vilopixel-psi.vercel.app/favicon.png"
+    />
 
-    <!-- Twitter sharing preview -->
-    <meta name="twitter:card" content="summary" />
+    <meta
+      property="og:image:secure_url"
+      content="https://vilopixel-psi.vercel.app/favicon.png"
+    />
+
+    <meta
+      property="og:image:type"
+      content="image/png"
+    />
+
+    <meta
+      property="og:image:alt"
+      content="ViloPixel Logo"
+    />
+
+    <!-- Twitter Preview -->
+    <meta
+      name="twitter:card"
+      content="summary_large_image"
+    />
 
     <meta
       name="twitter:title"
@@ -77,18 +114,24 @@
       content="Compress images and PDF files online for free with ViloPixel."
     />
 
-    <!-- Favicon -->
-    <link rel="icon" type="image/png" href="/favicon.png" />
+    <meta
+      name="twitter:image"
+      content="https://vilopixel-psi.vercel.app/favicon.png"
+    />
 
-    <!-- Apple touch icon -->
-    <link rel="apple-touch-icon" href="/favicon.png" />
   </head>
 
   <body>
-    <!-- React application renders here -->
+
+    <!-- React Application Root -->
     <div id="root"></div>
 
-    <!-- React entry point -->
-    <script type="module" src="/src/main.jsx"></script>
+    <!-- React + Vite Entry Point -->
+    <script
+      type="module"
+      src="/src/main.jsx"
+    ></script>
+
   </body>
+
 </html>
