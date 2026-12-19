@@ -50,9 +50,7 @@ function PDFCompressor() {
             Compress your PDF files easily.
           </p>
 
-          <Link to="/" className="inline-block mt-5 text-purple-700">
-            ← Image Compressor
-          </Link>
+
 
           <div className="mt-10 bg-white rounded-3xl shadow-lg border border-purple-100 p-6 sm:p-8">
             <h2 className="text-2xl font-bold mb-6">
